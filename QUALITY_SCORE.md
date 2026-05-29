@@ -13,13 +13,28 @@ Grade scale:
 
 | Image | Grade | Notes |
 |---|---|---|
-| `cuda13-python-base` | C | CUDA 13 + uv-managed Python 3.13; PyTorch via cu128 wheels; shared with the sibling runner repos |
-| `object-detection-runner` | C | Multi-stage; RF-DETR + cu128-on-CUDA13 compat unverified; no end-to-end GPU smoke run yet |
+| `cuda13-python-base` | B | CUDA 13 + uv-managed Python 3.13; PyTorch via cu128 wheels; built + ran on a GPU host (GTX 1650) |
+| `object-detection-runner` | B | Built and smoke-tested on GPU: nano weights auto-downloaded, image + video `POST /v1/detections` both return correct shapes; cu128-on-CUDA13 + `rfdetr` stack confirmed working. Image is large (~10.6 GB) and `/metrics` has no custom counters yet |
+
+## GPU smoke (2026-05-29, GTX 1650 / 4 GB, driver 580)
+
+- Build: `./build-images.sh build` clean (base 2.51 GB, runner **10.6 GB**).
+- Startup: nano weights (349 MB) auto-downloaded to the volume; model loaded in
+  ~17 s; `optimize_for_inference(compile=False, dtype=float32)` + warmup ~3 s;
+  `/healthz` → 200.
+- Image (`dog.jpg` URL): dog 0.85 / person 0.77 / car 0.52, correct boxes,
+  `X-Livepeer-Work-Units: 1`.
+- Video (30-frame clip): 30 frames scored, timestamps populated,
+  `usage.frames=30`, `X-Livepeer-Work-Units: 30`.
+- VRAM: nano fp32 @ 384px ≈ **380 MiB resident** (per-process).
 
 ## Cross-cutting gaps tracked here
 
-- **End-to-end smoke against a running broker** — none yet executed.
-- **GPU runtime validation** — Dockerfiles authored, not yet built on a GPU host.
+- **End-to-end smoke against a running broker** — none yet executed (runner
+  smoke done in isolation).
+- **Runner image size** — ~10.6 GB, above the < 6 GB target in
+  [`PRODUCT_SENSE.md`](./PRODUCT_SENSE.md). torch + CUDA + transformers dominate;
+  needs slimming (see [`PLANS.md`](./PLANS.md)).
 - **`rfdetr` version pin** — pinned to `rfdetr==1.7.1` (the `RFDETRNano/Small/
   Medium/Large` classes and `predict(include_source_image=...)` landed by 1.7.0).
   Revisit on each upstream release.

@@ -105,14 +105,17 @@ forward-compats with older driver versions.
 VRAM is dominated by `image_size`/resolution and batch, not the model — the
 nano/small variants are tiny.
 
-Rough single-image peak VRAM (fp32, incl. ~0.5–0.8 GB CUDA/cuDNN context):
-`nano` ~1.5–2.2 GB · `small` ~2.0–2.8 GB · `medium` ~2.5–3.3 GB · `large` ~3.5–5+ GB.
-Video scores one frame at a time, so it needs no more than a single image.
+Single-image VRAM (fp32). `nano` @ 384px is **measured at ~380 MiB resident**
+(GTX 1650, CUDA-13 base + cu128 torch, `compile=false`) — far lighter than
+typical DETR estimates. The larger variants are not yet measured; rough upper
+bounds: `small` ~1–1.5 GB · `medium` ~1.5–2 GB · `large` ~2.5–4 GB. Video scores
+one frame at a time, so it needs no more than a single image.
 
 **Low-VRAM hosts (≤6 GB).** Keep `INFERENCE_COMPILE=false` (the default) to avoid
 the JIT-trace memory spike, and set `INFERENCE_DTYPE=float16` to roughly halve
-memory. On a 4 GB card, `nano` (and usually `small`) fit; `medium` is borderline
-and `large` will likely OOM.
+memory. Measured: `nano` fp32 fits a 4 GB card with room to spare (~380 MiB);
+`small`/`medium` should fit comfortably; `large` is the only one likely to be
+tight on 4 GB.
 
 ### DEVICE=cpu fallback
 

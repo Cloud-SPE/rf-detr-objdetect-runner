@@ -5,10 +5,12 @@ or move to [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Active
 
-- **First validated end-to-end build.** Verify `./build-images.sh build` runs
-  cleanly on a clean host with Docker + buildx installed, then a GPU smoke of
-  `POST /v1/detections` against a sample image and a short video. Open an issue
-  with the first failure as the entry point.
+- **Shrink the runner image.** Currently ~10.6 GB (torch + CUDA + transformers),
+  above the < 6 GB target. Options: CPU/CUDA wheel slimming, dropping unused
+  torch components, multi-stage cleanup, or a smaller torch build.
+- **End-to-end smoke against a running broker.** The runner itself is GPU-smoke
+  verified (see [`QUALITY_SCORE.md`](./QUALITY_SCORE.md)); wiring it behind an
+  actual capability broker is not yet exercised.
 - **Track upstream `rfdetr` releases.** Pinned to `rfdetr==1.7.1`. Bump
   deliberately and re-run the GPU smoke when a new release lands.
 - **Verify the cu128-on-CUDA13 + `rfdetr`/`transformers`/`torch` matrix** on the
