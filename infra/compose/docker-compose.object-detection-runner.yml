@@ -20,6 +20,9 @@ services:
       - DEFAULT_IMAGE_SIZE=0
       - MAX_DETECTIONS=300
       - MAX_VIDEO_FRAMES=1800
+      - OPTIMIZE_FOR_INFERENCE=true
+      - INFERENCE_COMPILE=false               # JIT trace spikes VRAM; off by default
+      - INFERENCE_DTYPE=${DETECTION_DTYPE:-float32}  # set float16 to roughly halve VRAM on small cards
       - METRICS_ENABLED=false
     volumes:
       - ai-detection-models:/models

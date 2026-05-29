@@ -80,7 +80,15 @@ class RFDetrDetector:
         self.names: dict = {}
         self.lock = threading.Lock()
 
-    def load(self, model_id: str, model_dir: str, device: str) -> None:
+    def load(
+        self,
+        model_id: str,
+        model_dir: str,
+        device: str,
+        optimize: bool = True,
+        compile_model: bool = False,
+        dtype: str = "float32",
+    ) -> None:
         # RF-DETR caches weights under RF_HOME; align it with MODEL_DIR so a
         # pre-staged .pth in the volume is reused and downloads land there too.
         os.environ.setdefault("RF_HOME", model_dir)
@@ -124,13 +132,21 @@ class RFDetrDetector:
         )
 
         # Optimize + warmup so the first real request hits a hot model.
-        logger.info("Optimizing for inference + running warmup...")
+        # compile=False by default: torch.jit.trace deep-copies the model, a
+        # transient VRAM spike that can OOM small cards. dtype="float16" roughly
+        # halves model + activation memory (storage win on all CUDA cards; only
+        # Ampere+ also gets a tensor-core speedup).
         warmup_start = time.time()
         with self.lock:
-            try:
-                self.model.optimize_for_inference()
-            except Exception as exc:  # optimization is best-effort
-                logger.warning(f"optimize_for_inference failed ({exc}); continuing uncompiled")
+            if optimize:
+                logger.info(
+                    f"Optimizing for inference (compile={compile_model}, dtype={dtype})..."
+                )
+                try:
+                    self.model.optimize_for_inference(compile=compile_model, dtype=dtype)
+                except Exception as exc:  # optimization is best-effort
+                    logger.warning(f"optimize_for_inference failed ({exc}); continuing unoptimized")
+            logger.info("Running warmup inference...")
             res = self.resolution or 640
             blank = np.zeros((res, res, 3), dtype=np.uint8)
             self.model.predict(blank, threshold=0.5, include_source_image=False)

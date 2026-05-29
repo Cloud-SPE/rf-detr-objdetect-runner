@@ -76,6 +76,9 @@ Work units are also emitted in the `X-Livepeer-Work-Units` response header
 | `DEFAULT_IMAGE_SIZE` | `0` | `0` = model-native resolution |
 | `MAX_DETECTIONS` | `300` | Per-image / per-frame detection cap |
 | `MAX_VIDEO_FRAMES` | `1800` | Hard cap on frames scored per video request |
+| `OPTIMIZE_FOR_INFERENCE` | `true` | Call `model.optimize_for_inference()` at startup |
+| `INFERENCE_COMPILE` | `false` | JIT-trace the model. Off by default — the trace deep-copies the model, a transient VRAM spike that can OOM small cards |
+| `INFERENCE_DTYPE` | `float32` | `float32` or `float16`. fp16 roughly halves VRAM (storage win on all CUDA cards; tensor-core speedup only on Ampere+) |
 | `METRICS_ENABLED` | `false` | Opt-in `/metrics` |
 
 Offering details (models, rate-card hints) live at `/etc/runner/offering.yaml`
@@ -101,6 +104,15 @@ forward-compats with older driver versions.
 
 VRAM is dominated by `image_size`/resolution and batch, not the model — the
 nano/small variants are tiny.
+
+Rough single-image peak VRAM (fp32, incl. ~0.5–0.8 GB CUDA/cuDNN context):
+`nano` ~1.5–2.2 GB · `small` ~2.0–2.8 GB · `medium` ~2.5–3.3 GB · `large` ~3.5–5+ GB.
+Video scores one frame at a time, so it needs no more than a single image.
+
+**Low-VRAM hosts (≤6 GB).** Keep `INFERENCE_COMPILE=false` (the default) to avoid
+the JIT-trace memory spike, and set `INFERENCE_DTYPE=float16` to roughly halve
+memory. On a 4 GB card, `nano` (and usually `small`) fit; `medium` is borderline
+and `large` will likely OOM.
 
 ### DEVICE=cpu fallback
 

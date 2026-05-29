@@ -23,6 +23,12 @@ DEFAULT_CONF = float(os.environ.get("DEFAULT_CONF", "0.5"))
 DEFAULT_IMAGE_SIZE = int(os.environ.get("DEFAULT_IMAGE_SIZE", "0"))
 MAX_DETECTIONS = int(os.environ.get("MAX_DETECTIONS", "300"))
 MAX_VIDEO_FRAMES = int(os.environ.get("MAX_VIDEO_FRAMES", "1800"))
+# Inference-optimization knobs. Defaults are tuned for low-VRAM safety:
+# optimize on, but no JIT compile (avoids the trace memory spike) and fp32.
+# Set INFERENCE_DTYPE=float16 to roughly halve VRAM on small cards.
+OPTIMIZE_FOR_INFERENCE = os.environ.get("OPTIMIZE_FOR_INFERENCE", "true").lower() in ("true", "1", "yes")
+INFERENCE_COMPILE = os.environ.get("INFERENCE_COMPILE", "false").lower() in ("true", "1", "yes")
+INFERENCE_DTYPE = os.environ.get("INFERENCE_DTYPE", "float32")
 TMP_DIR = os.environ.get("TMP_DIR", "/tmp/object-detection")
 METRICS_ENABLED = os.environ.get("METRICS_ENABLED", "false").lower() in ("true", "1", "yes")
 # Apache-2.0: informational pointer to the corresponding source. Not a license
@@ -83,7 +89,14 @@ async def lifespan(app: FastAPI):
     global _semaphore
 
     fail_fast_if_cuda_requested_without_gpu(DEVICE)
-    _detector.load(MODEL_ID, MODEL_DIR, DEVICE)
+    _detector.load(
+        MODEL_ID,
+        MODEL_DIR,
+        DEVICE,
+        optimize=OPTIMIZE_FOR_INFERENCE,
+        compile_model=INFERENCE_COMPILE,
+        dtype=INFERENCE_DTYPE,
+    )
     _semaphore = asyncio.Semaphore(MAX_QUEUE_SIZE)
 
     logger.info(f"Object-detection runner ready — model={MODEL_ID}, queue_size={MAX_QUEUE_SIZE}")
@@ -205,6 +218,7 @@ async def _options():
             "default_conf_threshold": DEFAULT_CONF,
             "default_image_size": DEFAULT_IMAGE_SIZE,
             "model_resolution": _detector.resolution,
+            "inference_dtype": INFERENCE_DTYPE,
             "max_detections": MAX_DETECTIONS,
             "max_video_frames": MAX_VIDEO_FRAMES,
             "license": "Apache-2.0",
