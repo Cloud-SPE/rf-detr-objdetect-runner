@@ -1,0 +1,30 @@
+# Run-only compose for object-detection-runner. Build via
+# `./build-images.sh build object-detection-runner`.
+#
+# Weights resolve from the ai-detection-models volume if present, otherwise the
+# runner auto-downloads them on first model load.
+
+services:
+  object_detection_runner:
+    image: ${REGISTRY:-tztcloud}/object-detection-runner:${TAG:-v0.1.0}
+    runtime: nvidia
+    environment:
+      - CAPABILITY_NAME=object-detection
+      - MODEL_ID=${DETECTION_MODEL_ID:-rf-detr-nano}
+      - MODEL_DIR=/models
+      - RF_HOME=/models
+      - RUNNER_PORT=8080
+      - DEVICE=cuda
+      - MAX_QUEUE_SIZE=5
+      - DEFAULT_CONF=0.5
+      - DEFAULT_IMAGE_SIZE=0
+      - MAX_DETECTIONS=300
+      - MAX_VIDEO_FRAMES=1800
+      - METRICS_ENABLED=false
+    volumes:
+      - ai-detection-models:/models
+    ports:
+      - "${DETECTION_RUNNER_PORT:-8086}:8080"
+
+volumes:
+  ai-detection-models: {}

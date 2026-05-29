@@ -1,0 +1,37 @@
+capability: object-detection
+description: |
+  RF-DETR object-detection runner. Accepts an image or a video (base64, data
+  URL, or http(s) URL) and returns structured detections —
+  {label, score, box:[x1,y1,x2,y2]} — as JSON. Single-process / single-GPU;
+  the model is optimized for inference and a warmup pass runs at startup so the
+  first real request hits a hot model.
+
+offerings:
+  - name: image-detection
+    description: Detect objects in a single image
+    methods:
+      - POST /v1/detections
+    input: image
+    rate_card_hints:
+      unit: images
+  - name: video-detection
+    description: Detect objects per-frame in a video
+    methods:
+      - POST /v1/detections
+    input: video
+    rate_card_hints:
+      unit: frames
+
+models:
+  - id: rf-detr-nano
+    family: RF-DETR
+    notes: Nano — fastest, lowest VRAM, 384px. Default.
+  - id: rf-detr-small
+    family: RF-DETR
+    notes: Small — 512px.
+  - id: rf-detr-medium
+    family: RF-DETR
+    notes: Medium — 576px.
+  - id: rf-detr-large
+    family: RF-DETR
+    notes: Large — highest accuracy, most VRAM, 704px.

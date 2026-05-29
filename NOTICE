@@ -1,0 +1,34 @@
+livepeer-modules-object-detection-rf-detr-runner
+Copyright (c) 2026 Cloud-SPE
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this software except in compliance with the License. You may obtain a copy of
+the License in the LICENSE file or at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+Why Apache-2.0
+--------------
+This runner serves RF-DETR (Roboflow), which is licensed under the Apache
+License 2.0 — a permissive license. Unlike Ultralytics YOLO (AGPL-3.0), RF-DETR
+imposes no copyleft or network-use source-offer obligation, so this runner and
+the combined work it forms are distributed under Apache-2.0. The RF-DETR Nano,
+Small, Medium, and Large model weights are likewise Apache-2.0.
+
+Note: the RF-DETR XLarge and 2XLarge variants require the separate `rfdetr_plus`
+package and are licensed under PML 1.0, NOT Apache-2.0. This runner ships only
+the Apache-2.0 variants (Nano/Small/Medium/Large) by default; do not enable the
+Plus variants without reviewing the PML 1.0 terms.
+
+Third-party components
+----------------------
+- RF-DETR (`rfdetr`) and RF-DETR Nano/Small/Medium/Large weights — Apache-2.0 —
+  https://github.com/roboflow/rf-detr
+- supervision (`supervision`) — MIT — https://github.com/roboflow/supervision
+- PyTorch, torchvision, transformers, FastAPI, Uvicorn, Pydantic, OpenCV,
+  Pillow, NumPy — see each project's own license.
