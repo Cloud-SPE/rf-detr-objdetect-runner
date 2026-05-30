@@ -36,7 +36,7 @@ PYTHON_VERSION="${PYTHON_VERSION:-3.13}"
 # Order matters: bases first, then dependents.
 ALL_IMAGES=(
   cuda13-python-base
-  object-detection-runner
+  rf-detr-objdetect-runner
 )
 
 # Build-only artifacts: tagged with $LOCAL_REGISTRY and never pushed.
@@ -89,7 +89,7 @@ build_cuda_runner() {
 build_one() {
   case "$1" in
     cuda13-python-base)       build_cuda13_python_base ;;
-    object-detection-runner)  build_cuda_runner object-detection-runner ;;
+    rf-detr-objdetect-runner)  build_cuda_runner rf-detr-objdetect-runner ;;
     *) echo "unknown image: $1" >&2; exit 2 ;;
   esac
 }

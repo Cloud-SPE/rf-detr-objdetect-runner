@@ -9,7 +9,7 @@ from typing import Optional, Union
 
 import numpy as np
 
-logger = logging.getLogger("object-detection-runner")
+logger = logging.getLogger("rf-detr-objdetect-runner")
 
 # Canonical MODEL_ID values → RF-DETR class names. The class instantiates with
 # its own published default weights, which auto-download into the model cache

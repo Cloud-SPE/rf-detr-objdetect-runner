@@ -1,4 +1,4 @@
-# object-detection-runner — RF-DETR detection on CUDA 13.
+# rf-detr-objdetect-runner — RF-DETR detection on CUDA 13.
 # Build context: repo root.
 
 ARG REGISTRY=tztcloud
@@ -20,8 +20,8 @@ ARG PYTORCH_INDEX_URL
 RUN uv pip install --no-cache torch torchvision --index-url ${PYTORCH_INDEX_URL}
 
 WORKDIR /build
-COPY object-detection-runner/pyproject.toml ./
-COPY object-detection-runner/src ./src
+COPY rf-detr-objdetect-runner/pyproject.toml ./
+COPY rf-detr-objdetect-runner/src ./src
 RUN uv pip install --no-cache \
         "fastapi>=0.115.0,<0.117.0" \
         "pydantic>=2.9.0,<3.0.0" \
@@ -53,7 +53,7 @@ FROM ${BASE_IMAGE} AS runtime
 # source label simply records where this image came from.
 LABEL org.opencontainers.image.source="https://github.com/Cloud-SPE/livepeer-modules-object-detection-rf-detr-runner"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
-LABEL org.opencontainers.image.title="object-detection-runner"
+LABEL org.opencontainers.image.title="rf-detr-objdetect-runner"
 LABEL org.opencontainers.image.description="RF-DETR object-detection runner (POST /v1/detections)"
 
 # Runtime media deps for video decoding + headless OpenCV.
@@ -66,7 +66,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder --chown=runner:runner /opt/venv /opt/venv
-COPY --chown=runner:runner infra/offerings/object-detection-runner.yaml /etc/runner/offering.yaml
+COPY --chown=runner:runner infra/offerings/rf-detr-objdetect-runner.yaml /etc/runner/offering.yaml
 
 RUN mkdir -p /models /tmp/object-detection \
     && chown -R runner:runner /models /tmp/object-detection /etc/runner
@@ -98,4 +98,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')" || exit 1
 
-CMD ["python", "-m", "object_detection_runner"]
+CMD ["python", "-m", "rf_detr_objdetect_runner"]

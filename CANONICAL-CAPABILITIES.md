@@ -6,7 +6,7 @@ dispatch entry.
 
 | Capability | Runner | Endpoint |
 |---|---|---|
-| `object-detection` | `object-detection-runner` (RF-DETR) | `POST /v1/detections` |
+| `object-detection` | `rf-detr-objdetect-runner` (RF-DETR) | `POST /v1/detections` |
 
 > This runner shares the `object-detection` capability name with the sibling
 > Ultralytics-YOLO runner. They are interchangeable backends for the same

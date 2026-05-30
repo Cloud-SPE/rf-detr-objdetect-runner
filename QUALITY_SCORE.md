@@ -14,7 +14,7 @@ Grade scale:
 | Image | Grade | Notes |
 |---|---|---|
 | `cuda13-python-base` | B | CUDA 13 + uv-managed Python 3.13; PyTorch via cu128 wheels; built + ran on a GPU host (GTX 1650) |
-| `object-detection-runner` | B | Built and smoke-tested on GPU: nano weights auto-downloaded, image + video `POST /v1/detections` both return correct shapes; cu128-on-CUDA13 + `rfdetr` stack confirmed working. Image slimmed ~0.6 GB by pruning triton + caches/tests (the bundled CUDA libs can't be removed — torch links them at import). `/metrics` now emits real Prometheus counters when `METRICS_ENABLED=true` |
+| `rf-detr-objdetect-runner` | B | Built and smoke-tested on GPU: nano weights auto-downloaded, image + video `POST /v1/detections` both return correct shapes; cu128-on-CUDA13 + `rfdetr` stack confirmed working. Image slimmed ~0.6 GB by pruning triton + caches/tests (the bundled CUDA libs can't be removed — torch links them at import). `/metrics` now emits real Prometheus counters when `METRICS_ENABLED=true` |
 
 ## GPU smoke (2026-05-29, GTX 1650 / 4 GB, driver 580)
 

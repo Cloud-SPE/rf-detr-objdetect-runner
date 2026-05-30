@@ -8,7 +8,7 @@ Initial scaffold of the standalone RF-DETR object-detection runner repo — the
 permissively-licensed (Apache-2.0) sibling of the Ultralytics-YOLO
 `livepeer-modules-object-detection-runner`. Includes:
 
-- **Object-detection runner**: `object-detection-runner` (Python — RF-DETR)
+- **Object-detection runner**: `rf-detr-objdetect-runner` (Python — RF-DETR)
   serving a custom `POST /v1/detections` for image and video inputs, returning
   structured `{label, score, box}` detections. Images go through
   `RFDETR.predict()`; videos are decoded frame-by-frame with OpenCV. Weights

@@ -7,7 +7,7 @@ build, deployment notes. Cross-cutting invariants live in
 
 ---
 
-## object-detection-runner
+## rf-detr-objdetect-runner
 
 Python FastAPI runner serving `/v1/detections`. Loads an RF-DETR model at
 startup, optimizes it for inference, keeps it warm on GPU, and returns
@@ -82,7 +82,7 @@ Work units are also emitted in the `X-Livepeer-Work-Units` response header
 | `METRICS_ENABLED` | `false` | Opt-in `/metrics` |
 
 Offering details (models, rate-card hints) live at `/etc/runner/offering.yaml`
-(baked from `infra/offerings/object-detection-runner.yaml`).
+(baked from `infra/offerings/rf-detr-objdetect-runner.yaml`).
 
 ### Models
 
@@ -152,7 +152,7 @@ a fine-tuned model, set `MODEL_ID` to its checkpoint path under `/models`.
 amd64-only:
 
 ```bash
-./build-images.sh build object-detection-runner
+./build-images.sh build rf-detr-objdetect-runner
 ```
 
 ### Broker wiring
@@ -170,11 +170,11 @@ amd64-only:
   health:
     probe:
       type: "http-status"
-      config: { url: "http://object_detection_runner:8080/healthz" }
+      config: { url: "http://rf_detr_objdetect_runner:8080/healthz" }
   backend:
     transport: "http"
-    url: "http://object_detection_runner:8080/v1/detections"
+    url: "http://rf_detr_objdetect_runner:8080/v1/detections"
     auth: "none"
   extra:
-    provider: "object-detection-runner"
+    provider: "rf-detr-objdetect-runner"
 ```

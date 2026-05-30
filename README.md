@@ -13,7 +13,7 @@ permissively-licensed (Apache-2.0) detector.
 
 | Image | Language | Capability |
 |---|---|---|
-| `object-detection-runner` | Python | `object-detection` (RF-DETR; image + video) |
+| `rf-detr-objdetect-runner` | Python | `object-detection` (RF-DETR; image + video) |
 
 One shared base image underpins the runner:
 
@@ -28,7 +28,7 @@ Per [`CORE-BELIEFS.md`](./CORE-BELIEFS.md): every gesture is Docker-first.
 
 ```bash
 ./build-images.sh build                          # build all images (bases first)
-./build-images.sh build object-detection-runner  # build a single image
+./build-images.sh build rf-detr-objdetect-runner  # build a single image
 ./build-images.sh validate                       # validate every compose overlay
 ./build-images.sh push                            # push all to ${REGISTRY} (requires docker login)
 ./build-images.sh clean                           # remove locally-built images
@@ -44,7 +44,7 @@ No host Python required.
 ./build-images.sh build
 
 # 2. Run the runner (weights auto-download on first load if not already cached).
-docker compose -f infra/compose/docker-compose.object-detection-runner.yml up
+docker compose -f infra/compose/docker-compose.rf-detr-objdetect-runner.yml up
 
 # 3. Detect objects in an image.
 curl -s http://localhost:8086/v1/detections \
@@ -72,7 +72,7 @@ volume before starting the runner (see [`RUNNERS.md`](./RUNNERS.md)).
 │   ├── offerings/      # offering.yaml manifest
 │   ├── env/            # .env.example template
 │   └── dockerfiles/    # 2 Dockerfiles, all build context = repo root
-├── object-detection-runner/        # Python source
+├── rf-detr-objdetect-runner/        # Python source
 ├── docs/references/                # External material (point-in-time)
 └── .github/workflows/              # CI: build, release, doc-gardening
 ```

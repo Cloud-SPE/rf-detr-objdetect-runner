@@ -1,12 +1,12 @@
-# Run-only compose for object-detection-runner. Build via
-# `./build-images.sh build object-detection-runner`.
+# Run-only compose for rf-detr-objdetect-runner. Build via
+# `./build-images.sh build rf-detr-objdetect-runner`.
 #
 # Weights resolve from the ai-detection-models volume if present, otherwise the
 # runner auto-downloads them on first model load.
 
 services:
-  object_detection_runner:
-    image: ${REGISTRY:-tztcloud}/object-detection-runner:${TAG:-v0.1.0}
+  rf_detr_objdetect_runner:
+    image: ${REGISTRY:-tztcloud}/rf-detr-objdetect-runner:${TAG:-v0.1.0}
     runtime: nvidia
     environment:
       - CAPABILITY_NAME=object-detection

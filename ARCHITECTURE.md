@@ -15,7 +15,7 @@ the runner receives a fully-authenticated HTTP request and does the work.
        │ Livepeer-Mode dispatch
        │ POST /v1/cap → forwards to a configured backend per host-config.yaml
        │
-       └──► /v1/detections   → object-detection-runner   (RF-DETR)
+       └──► /v1/detections   → rf-detr-objdetect-runner   (RF-DETR)
 ```
 
 ## Layered model
@@ -43,7 +43,7 @@ One shared base ([`SHARED-BASE-IMAGES.md`](./SHARED-BASE-IMAGES.md)):
 ```text
 nvidia/cuda:13.2.1-runtime-ubuntu24.04          cuda13-python-base            ← gpu runner
    └── + uv-managed Python 3.13                      ↑
-                                                     └── object-detection-runner  (+ ffmpeg, libgl1)
+                                                     └── rf-detr-objdetect-runner  (+ ffmpeg, libgl1)
 ```
 
 ## Why RF-DETR (vs. the sibling YOLO runner)

@@ -63,7 +63,7 @@ and are not shipped by default — see [`NOTICE`](./NOTICE).)
 
 `cuda13-python-base` is the CUDA 13 Python base inheriting from
 `nvidia/cuda:13.2.1-runtime-ubuntu24.04` with `uv`-managed Python 3.13 and an
-empty `/opt/venv`. Used by `object-detection-runner`.
+empty `/opt/venv`. Used by `rf-detr-objdetect-runner`.
 
 The runner's Dockerfile multi-stages on top: the builder stage installs
 PyTorch + the `rfdetr` package + runner deps into the venv; the runtime stage

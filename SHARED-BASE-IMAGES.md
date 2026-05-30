@@ -13,7 +13,7 @@ public registry.** Only the prod runner (under `${REGISTRY}/`, default
 | Dockerfile | [`infra/dockerfiles/cuda13-python-base.Dockerfile`](./infra/dockerfiles/cuda13-python-base.Dockerfile) |
 | Upstream | `nvidia/cuda:13.2.1-runtime-ubuntu24.04` |
 | What it provides | CUDA 13 runtime + `uv`-managed Python 3.13 + empty `/opt/venv` + `ca-certificates` + `curl` |
-| Consumers | `object-detection-runner` |
+| Consumers | `rf-detr-objdetect-runner` |
 | Approximate size | ~3.5 GB (CUDA libraries dominate) |
 
 The runner adds runtime-only apt packages in its own runtime stage
@@ -22,7 +22,7 @@ The runner adds runtime-only apt packages in its own runtime stage
 ## Consumer ↔ base mapping
 
 ```text
-object-detection-runner   ──► cuda13-python-base
+rf-detr-objdetect-runner   ──► cuda13-python-base
 ```
 
 This base is identical to the one used by the sibling Livepeer runner repos

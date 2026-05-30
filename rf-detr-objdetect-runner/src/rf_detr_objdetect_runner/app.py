@@ -40,7 +40,7 @@ SOURCE_URL = os.environ.get(
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger("object-detection-runner")
+logger = logging.getLogger("rf-detr-objdetect-runner")
 
 _detector = RFDetrDetector()
 _semaphore: Optional[asyncio.Semaphore] = None
@@ -117,7 +117,7 @@ async def lifespan(app: FastAPI):
             pass
 
 
-app = FastAPI(title="object-detection-runner", lifespan=lifespan)
+app = FastAPI(title="rf-detr-objdetect-runner", lifespan=lifespan)
 
 
 def _detect_image_sync(req: DetectionRequest) -> list[dict]:

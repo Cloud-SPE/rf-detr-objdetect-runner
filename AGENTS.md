@@ -64,12 +64,12 @@ overlay under [`infra/compose/`](./infra/compose/); the offering manifest under
 [`infra/offerings/`](./infra/offerings/); the env template under
 [`infra/env/`](./infra/env/).
 
-- `object-detection-runner/` — Python (FastAPI) RF-DETR detection. Weights
+- `rf-detr-objdetect-runner/` — Python (FastAPI) RF-DETR detection. Weights
   resolve from `MODEL_DIR` (via `RF_HOME`) if present, otherwise RF-DETR
   auto-downloads them on first model load — no separate downloader image.
 
 The runner depends on the published [`rfdetr`](https://pypi.org/project/rfdetr/)
-PyPI package (pinned in `object-detection-runner/pyproject.toml`); the upstream
+PyPI package (pinned in `rf-detr-objdetect-runner/pyproject.toml`); the upstream
 RF-DETR source is **not vendored** into this repo.
 
 ## Doing work in this repo
