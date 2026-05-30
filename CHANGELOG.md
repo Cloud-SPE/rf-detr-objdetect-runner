@@ -15,6 +15,12 @@ permissively-licensed (Apache-2.0) sibling of the Ultralytics-YOLO
   auto-download on first model load (no separate downloader image).
 - **Models**: `rf-detr-{nano,small,medium,large}` (Apache-2.0). XLarge/2XLarge
   Plus variants (PML 1.0) are deliberately excluded from the default build.
+- **Inference tuning**: `OPTIMIZE_FOR_INFERENCE` / `INFERENCE_COMPILE` (off by
+  default to avoid a JIT-trace VRAM spike) / `INFERENCE_DTYPE` (set `float16` to
+  halve VRAM on small cards).
+- **Metrics**: opt-in `GET /metrics` (`METRICS_ENABLED=true`) emits Prometheus
+  counters/gauges/histograms (`runner_requests_total`, `runner_queue_depth`,
+  `runner_model_loaded`, `detection_frames_processed_total`, …).
 - **Shared base**: `cuda13-python-base` (CUDA 13 + Python 3.13), shared with the
   sibling Livepeer runner repos.
 - **Build orchestration**: single `build-images.sh` at repo root.

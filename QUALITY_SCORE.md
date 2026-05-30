@@ -18,7 +18,8 @@ Grade scale:
 
 ## GPU smoke (2026-05-29, GTX 1650 / 4 GB, driver 580)
 
-- Build: `./build-images.sh build` clean (base 2.51 GB, runner **10.6 GB**).
+- Build: `./build-images.sh build` clean (base 2.51 GB, runner **9.9 GB** —
+  10.6 GB before the triton/cache prune).
 - Startup: nano weights (349 MB) auto-downloaded to the volume; model loaded in
   ~17 s; `optimize_for_inference(compile=False, dtype=float32)` + warmup ~3 s;
   `/healthz` → 200.
