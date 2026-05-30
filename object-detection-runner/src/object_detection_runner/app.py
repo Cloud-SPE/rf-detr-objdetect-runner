@@ -99,10 +99,14 @@ async def lifespan(app: FastAPI):
     )
     _semaphore = asyncio.Semaphore(MAX_QUEUE_SIZE)
 
+    if METRICS_ENABLED:
+        _M_MODEL_LOADED.set(1)
     logger.info(f"Object-detection runner ready — model={MODEL_ID}, queue_size={MAX_QUEUE_SIZE}")
     yield
 
     logger.info("Shutting down, releasing model...")
+    if METRICS_ENABLED:
+        _M_MODEL_LOADED.set(0)
     _detector.model = None
     if DEVICE.startswith("cuda"):
         try:
@@ -178,6 +182,8 @@ async def create_detections(req: DetectionRequest):
 
     if is_video:
         work_units = len(frames)
+        if METRICS_ENABLED:
+            _M_FRAMES.inc(work_units)
         body = DetectionResponse(
             created=int(time.time()),
             model=MODEL_ID,
@@ -237,7 +243,49 @@ app.add_api_route(f"/{CAPABILITY_NAME}/options", _options, methods=["GET"])
 
 
 if METRICS_ENABLED:
-    from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+    import time as _time
+
+    from prometheus_client import (
+        CONTENT_TYPE_LATEST,
+        Counter,
+        Gauge,
+        Histogram,
+        generate_latest,
+    )
+
+    # Baseline runner metrics (see RELIABILITY.md) plus one custom detection counter.
+    _M_REQUESTS = Counter(
+        "runner_requests_total",
+        "Detection requests by capability and HTTP status",
+        ["capability", "status"],
+    )
+    _M_LATENCY = Histogram(
+        "runner_request_duration_seconds",
+        "Detection request wall-clock duration",
+        ["capability"],
+    )
+    _M_QUEUE = Gauge("runner_queue_depth", "In-flight detection requests")
+    _M_MODEL_LOADED = Gauge("runner_model_loaded", "1 when the model is loaded and warm")
+    _M_FRAMES = Counter(
+        "detection_frames_processed_total", "Video frames scored across all requests"
+    )
+
+    @app.middleware("http")
+    async def _metrics_middleware(request, call_next):
+        # Only instrument the work endpoint; health/options/metrics stay untracked.
+        if request.url.path != "/v1/detections":
+            return await call_next(request)
+        _M_QUEUE.inc()
+        start = _time.perf_counter()
+        status = "500"
+        try:
+            response = await call_next(request)
+            status = str(response.status_code)
+            return response
+        finally:
+            _M_LATENCY.labels(CAPABILITY_NAME).observe(_time.perf_counter() - start)
+            _M_REQUESTS.labels(CAPABILITY_NAME, status).inc()
+            _M_QUEUE.dec()
 
     @app.get("/metrics")
     async def metrics():

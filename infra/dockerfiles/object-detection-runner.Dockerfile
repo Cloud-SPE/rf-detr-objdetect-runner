@@ -31,6 +31,22 @@ RUN uv pip install --no-cache \
         "python-multipart>=0.0.12,<0.1.0" \
     && uv pip install --no-cache .
 
+# Slim the venv before it's copied into the runtime stage. Only what's verified
+# safe to remove without breaking `import torch` (~0.6 GB off the venv):
+#   - triton  : torch.compile JIT (runner defaults INFERENCE_COMPILE=false)
+#   - bytecode caches, torch's bundled test suite, static archives (.a)
+# IMPORTANT: the bundled CUDA libs under nvidia/* CANNOT be removed — torch's
+# cu128 build hard-links them at import. Verified on GPU that deleting any of
+# nvidia/cusparselt, nvidia/nccl, or nvidia/nvshmem breaks `import torch`
+# (libcusparseLt / libnccl / libnvshmem_host ImportError). So all of
+# cublas/cudnn/cusparse/cusparselt/nccl/nvshmem/cusolver/cufft/curand/... stay.
+# Verified on GPU after this prune: torch CUDA matmul + RFDETRNano.predict() work.
+RUN SP="$(python -c 'import site; print(site.getsitepackages()[0])')" \
+    && rm -rf "$SP"/triton \
+    && find "$SP" -depth -type d -name "__pycache__" -exec rm -rf {} + \
+    && find "$SP" -depth -type d -name tests -path "*/torch/*" -exec rm -rf {} + \
+    && find "$SP" -name "*.a" -delete
+
 FROM ${BASE_IMAGE} AS runtime
 
 # Apache-2.0: provenance labels. Apache imposes no network-use source-offer; the

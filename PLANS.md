@@ -5,9 +5,16 @@ or move to [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Active
 
-- **Shrink the runner image.** Currently ~10.6 GB (torch + CUDA + transformers),
-  above the < 6 GB target. Options: CPU/CUDA wheel slimming, dropping unused
-  torch components, multi-stage cleanup, or a smaller torch build.
+- **Shrink the runner image further.** Pruned ~0.6 GB (triton + caches + torch
+  tests) in the builder stage — GPU-verified safe. The bundled CUDA libs
+  (cublas/cudnn/cusparse/cusparselt/nccl/nvshmem/...) CANNOT be removed: torch
+  hard-links them at import (verified — deleting cusparselt, nccl, or nvshmem each
+  breaks `import torch`).
+  The only real lever left is basing on a smaller image than
+  `nvidia/cuda:13.2.1-runtime` since the torch wheel ships its own CUDA userspace
+  — but that would diverge from the shared base (see
+  [`SHARED-BASE-IMAGES.md`](./SHARED-BASE-IMAGES.md)), so it needs a deliberate
+  decision across the sibling repos.
 - **End-to-end smoke against a running broker.** The runner itself is GPU-smoke
   verified (see [`QUALITY_SCORE.md`](./QUALITY_SCORE.md)); wiring it behind an
   actual capability broker is not yet exercised.

@@ -14,7 +14,7 @@ Grade scale:
 | Image | Grade | Notes |
 |---|---|---|
 | `cuda13-python-base` | B | CUDA 13 + uv-managed Python 3.13; PyTorch via cu128 wheels; built + ran on a GPU host (GTX 1650) |
-| `object-detection-runner` | B | Built and smoke-tested on GPU: nano weights auto-downloaded, image + video `POST /v1/detections` both return correct shapes; cu128-on-CUDA13 + `rfdetr` stack confirmed working. Image is large (~10.6 GB) and `/metrics` has no custom counters yet |
+| `object-detection-runner` | B | Built and smoke-tested on GPU: nano weights auto-downloaded, image + video `POST /v1/detections` both return correct shapes; cu128-on-CUDA13 + `rfdetr` stack confirmed working. Image slimmed ~0.6 GB by pruning triton + caches/tests (the bundled CUDA libs can't be removed — torch links them at import). `/metrics` now emits real Prometheus counters when `METRICS_ENABLED=true` |
 
 ## GPU smoke (2026-05-29, GTX 1650 / 4 GB, driver 580)
 
@@ -32,9 +32,12 @@ Grade scale:
 
 - **End-to-end smoke against a running broker** — none yet executed (runner
   smoke done in isolation).
-- **Runner image size** — ~10.6 GB, above the < 6 GB target in
-  [`PRODUCT_SENSE.md`](./PRODUCT_SENSE.md). torch + CUDA + transformers dominate;
-  needs slimming (see [`PLANS.md`](./PLANS.md)).
+- **Runner image size** — slimmed ~0.6 GB by pruning triton + bytecode caches +
+  torch tests (GPU-verified safe). Still well above the < 6 GB target in
+  [`PRODUCT_SENSE.md`](./PRODUCT_SENSE.md). The bulk is torch + its bundled CUDA
+  libs (cudnn/cublas/cusparse/cusparselt/nccl/nvshmem/cusolver/cufft/...), which
+  **cannot be pruned** — torch hard-links them at import. Real wins need a smaller
+  base image, not lib removal (see [`PLANS.md`](./PLANS.md)).
 - **`rfdetr` version pin** — pinned to `rfdetr==1.7.1` (the `RFDETRNano/Small/
   Medium/Large` classes and `predict(include_source_image=...)` landed by 1.7.0).
   Revisit on each upstream release.
